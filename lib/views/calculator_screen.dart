@@ -22,10 +22,7 @@ class CalculatorScreen extends StatefulWidget {
           ),
         ),
         onPressed: onPressed,
-        child: Text(
-          text!,
-          style: TextStyle(fontSize: 20, color: textColor),
-        ),
+        child: Text(text!, style: TextStyle(fontSize: 20, color: textColor)),
       ),
     );
   }
@@ -48,7 +45,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
         _operation = '';
       } else if (buttonText == '=') {
         _calculateResult();
-      } else if (['+', '-', '*', '/'].contains(buttonText)) {
+      } else if (['+', '-', '*', '/', '%'].contains(buttonText)) {
         if (_currentInput.isNotEmpty) {
           _firstNumber = double.parse(_currentInput);
           _operation = buttonText;
@@ -63,7 +60,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
             return;
           }
           _currentInput += buttonText;
-          
+
           if (_operation.isNotEmpty) {
             _expression = '$_firstNumber $_operation $_currentInput';
             _calculateAndShowResult(); // Calculate as you type
@@ -94,8 +91,11 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
         case '/':
           result = _firstNumber / secondNumber;
           break;
+        case '%':
+          result = _firstNumber % secondNumber;
+          break;
       }
-      
+
       _result = result.toStringAsFixed(2);
     }
   }
@@ -119,10 +119,11 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
           result = _firstNumber / secondNumber;
           break;
       }
-      
-      _expression = '$_firstNumber $_operation $secondNumber =';
+
+      // _expression = '$_firstNumber $_operation $secondNumber';
+      _expression = 'Ans';
       _result = result.toStringAsFixed(2);
-      
+
       _currentInput = result.toString();
       _operation = '';
       _firstNumber = result;
@@ -145,10 +146,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                 children: [
                   Text(
                     _expression,
-                    style: TextStyle(
-                      fontSize: 24,
-                      color: Colors.grey[600],
-                    ),
+                    style: TextStyle(fontSize: 24, color: Colors.grey[600]),
                   ),
                   const SizedBox(height: 10),
                   Text(
@@ -248,6 +246,7 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
                   onPressed: () => _onButtonPressed('+'),
                 ),
 
+                GridTile(child: Container()),
                 CalculatorScreen._buildButton(
                   text: '0',
                   onPressed: () => _onButtonPressed('0'),
