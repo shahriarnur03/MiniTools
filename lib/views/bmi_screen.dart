@@ -24,9 +24,9 @@ class _BmiScreenState extends State<BmiScreen> {
   }
 
   void _calculateBmi() {
-    var wt = wtCtrler.text.toString();
-    var ft = ftCtrler.text.toString();
-    var inc = incCtrler.text.toString();
+    var wt = wtCtrler.text.trim();
+    var ft = ftCtrler.text.trim();
+    var inc = incCtrler.text.trim();
 
     final weightKg = double.tryParse(wt);
     final feet = double.tryParse(ft);
@@ -106,7 +106,7 @@ class _BmiScreenState extends State<BmiScreen> {
                 Text(
                   'Your BMI',
                   style: TextStyle(
-                    color: const Color.fromARGB(255, 11, 101, 255),
+                    color: const Color.fromARGB(248, 0, 48, 131),
                     fontWeight: FontWeight.bold,
                     fontSize: 20,
                   ),
@@ -190,7 +190,7 @@ class _BmiScreenState extends State<BmiScreen> {
                 Text(
                   'User Input',
                   style: TextStyle(
-                    color: const Color.fromARGB(255, 11, 101, 255),
+                    color: const Color.fromARGB(248, 0, 48, 131),
                     fontWeight: FontWeight.bold,
                     fontSize: 20,
                   ),
