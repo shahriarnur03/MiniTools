@@ -1,31 +1,13 @@
 import 'package:flutter/material.dart';
+import 'dart:math';
+import 'package:todo_craft/widgets/calculator_button.dart';
+import 'package:todo_craft/widgets/calculator_display.dart';
 
 class CalculatorScreen extends StatefulWidget {
   const CalculatorScreen({super.key});
 
   @override
   State<CalculatorScreen> createState() => _CalculatorScreenState();
-
-  static Widget _buildButton({
-    String? text,
-    Color color = Colors.white,
-    Color textColor = Colors.black,
-    VoidCallback? onPressed,
-  }) {
-    return Container(
-      margin: const EdgeInsets.all(8),
-      child: ElevatedButton(
-        style: ElevatedButton.styleFrom(
-          backgroundColor: color,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
-          ),
-        ),
-        onPressed: onPressed,
-        child: Text(text!, style: TextStyle(fontSize: 20, color: textColor)),
-      ),
-    );
-  }
 }
 
 class _CalculatorScreenState extends State<CalculatorScreen> {
@@ -43,23 +25,88 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
         _currentInput = '';
         _firstNumber = 0;
         _operation = '';
+      } else if (buttonText == 'C') {
+        if (_currentInput.isNotEmpty) {
+          _currentInput = _currentInput.substring(0, _currentInput.length - 1);
+          if (_currentInput.isEmpty) {
+            _currentInput = '';
+            _result = _operation.isEmpty ? '0' : _firstNumber.toString();
+          } else {
+            _result = _currentInput;
+          }
+          
+          if (_operation.isNotEmpty) {
+            _expression = '$_firstNumber $_operation $_currentInput';
+          } else {
+            _expression = _currentInput;
+          }
+        }
       } else if (buttonText == '=') {
         _calculateResult();
-      } else if (['+', '-', '*', '/', '%'].contains(buttonText)) {
+      } else if (['+', '-', '×', '÷', '%', '^'].contains(buttonText)) {
         if (_currentInput.isNotEmpty) {
           _firstNumber = double.parse(_currentInput);
           _operation = buttonText;
           _expression = '$_firstNumber $_operation';
           _currentInput = '';
           // Keep showing the first number as result
-          _result = _firstNumber.toStringAsFixed(2);
+          _result = _formatNumber(_firstNumber);
+        } else if (_result != '0' && _operation.isEmpty) {
+          // If there's a result but no current operation, use the result as first number
+          _firstNumber = double.parse(_result);
+          _operation = buttonText;
+          _expression = '$_firstNumber $_operation';
+        }
+      } else if (buttonText == '±') {
+        if (_currentInput.isNotEmpty) {
+          if (_currentInput.startsWith('-')) {
+            _currentInput = _currentInput.substring(1);
+          } else {
+            _currentInput = '-$_currentInput';
+          }
+          
+          if (_operation.isNotEmpty) {
+            _expression = '$_firstNumber $_operation $_currentInput';
+          } else {
+            _expression = _currentInput;
+          }
+          _result = _currentInput;
+        } else if (_result != '0') {
+          double temp = double.parse(_result) * -1;
+          _result = _formatNumber(temp);
+          if (_operation.isEmpty) {
+            _expression = _result;
+          }
+        }
+      } else if (buttonText == '√') {
+        if (_currentInput.isNotEmpty) {
+          double value = double.parse(_currentInput);
+          if (value >= 0) {
+            double squareRoot = sqrt(value);
+            _currentInput = _formatNumber(squareRoot);
+            _result = _currentInput;
+            _expression = '√($_currentInput)';
+          }
+        } else if (_result != '0') {
+          double value = double.parse(_result);
+          if (value >= 0) {
+            double squareRoot = sqrt(value);
+            _result = _formatNumber(squareRoot);
+            _expression = '√($value)';
+          }
         }
       } else {
-        if (_currentInput.length < 10) {
+        if (_currentInput.length < 12) {
           if (buttonText == '.' && _currentInput.contains('.')) {
             return;
           }
-          _currentInput += buttonText;
+          
+          // If it's the first decimal point and there's no number yet, add 0 before
+          if (buttonText == '.' && _currentInput.isEmpty) {
+            _currentInput = '0.';
+          } else {
+            _currentInput += buttonText;
+          }
 
           if (_operation.isNotEmpty) {
             _expression = '$_firstNumber $_operation $_currentInput';
@@ -71,6 +118,21 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
         }
       }
     });
+  }
+
+  String _formatNumber(double number) {
+    // Remove trailing zeros for whole numbers
+    if (number == number.toInt()) {
+      return number.toInt().toString();
+    }
+    
+    // Format with proper decimal places
+    String numStr = number.toString();
+    if (numStr.contains('.') && numStr.split('.')[1].length > 8) {
+      return number.toStringAsFixed(8);
+    }
+    
+    return numStr;
   }
 
   void _calculateAndShowResult() {
@@ -85,18 +147,26 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
         case '-':
           result = _firstNumber - secondNumber;
           break;
-        case '*':
+        case '×':
           result = _firstNumber * secondNumber;
           break;
-        case '/':
-          result = _firstNumber / secondNumber;
+        case '÷':
+          if (secondNumber != 0) {
+            result = _firstNumber / secondNumber;
+          } else {
+            _result = 'Error';
+            return;
+          }
           break;
         case '%':
           result = _firstNumber % secondNumber;
           break;
+        case '^':
+          result = pow(_firstNumber, secondNumber).toDouble();
+          break;
       }
 
-      _result = result.toStringAsFixed(2);
+      _result = _formatNumber(result);
     }
   }
 
@@ -112,19 +182,31 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
         case '-':
           result = _firstNumber - secondNumber;
           break;
-        case '*':
+        case '×':
           result = _firstNumber * secondNumber;
           break;
-        case '/':
-          result = _firstNumber / secondNumber;
+        case '÷':
+          if (secondNumber != 0) {
+            result = _firstNumber / secondNumber;
+          } else {
+            _result = 'Error';
+            return;
+          }
+          break;
+        case '%':
+          result = _firstNumber % secondNumber;
+          break;
+        case '^':
+          result = pow(_firstNumber, secondNumber).toDouble();
           break;
       }
 
-      // _expression = '$_firstNumber $_operation $secondNumber';
-      _expression = 'Ans';
-      _result = result.toStringAsFixed(2);
+      // No need to add to history anymore
+      
+      _expression = 'Ans'; // Show "Ans" instead of clearing expression
+      _result = _formatNumber(result);
 
-      _currentInput = result.toString();
+      _currentInput = _result;
       _operation = '';
       _firstNumber = result;
     }
@@ -132,139 +214,318 @@ class _CalculatorScreenState extends State<CalculatorScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Define colors inspired by Google Calculator
+    final operatorColor = const Color(0xFF4285F4); // Google Blue
+    final clearColor = const Color(0xFFDB4437); // Google Red
+    final equalColor = const Color(0xFF4285F4); // Google Blue
+    final buttonColor = const Color(0xFFF1F3F4); // Light gray
+    final numberColor = const Color(0xFF202124); // Almost black
+    
     return Scaffold(
-      body: Column(
-        children: [
-          Expanded(
-            flex: 2,
-            child: Container(
-              padding: const EdgeInsets.all(20),
-              alignment: Alignment.bottomRight,
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.end,
-                crossAxisAlignment: CrossAxisAlignment.end,
-                children: [
-                  Text(
-                    _expression,
-                    style: TextStyle(fontSize: 24, color: Colors.grey[600]),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    _result,
-                    style: const TextStyle(
-                      fontSize: 48,
-                      color: Colors.black,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        title: const Text(
+          'Calculator',
+          style: TextStyle(
+            fontWeight: FontWeight.w400,
+            color: Colors.black,
+          ),
+        ),
+        backgroundColor: Colors.white,
+        elevation: 0,
+      ),
+      body: SafeArea(
+        child: Column(
+          children: [
+            // Display area
+            Expanded(
+              flex: 2,
+              child: CalculatorDisplay(
+                expression: _expression,
+                result: _result,
               ),
             ),
-          ),
-          Expanded(
-            flex: 5,
-            child: GridView.count(
-              crossAxisCount: 4,
-              children: [
-                CalculatorScreen._buildButton(
-                  text: 'AC',
-                  color: Colors.redAccent,
-                  textColor: Colors.white,
-                  onPressed: () => _onButtonPressed('AC'),
+            
+            // Divider
+            const Divider(height: 1, thickness: 1, color: Color(0xFFEEEEEE)),
+            
+            // Buttons area
+            Expanded(
+              flex: 5,
+              child: Container(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  children: [
+                    // Row 1
+                    Expanded(
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: CalculatorButton(
+                              text: 'AC',
+                              color: buttonColor,
+                              textColor: clearColor,
+                              isClear: true,
+                              onPressed: () => _onButtonPressed('AC'),
+                            ),
+                          ),
+                          Expanded(
+                            child: CalculatorButton(
+                              icon: Icons.backspace_outlined,
+                              color: buttonColor,
+                              textColor: operatorColor,
+                              onPressed: () => _onButtonPressed('C'),
+                            ),
+                          ),
+                          Expanded(
+                            child: CalculatorButton(
+                              text: '±',
+                              color: buttonColor,
+                              textColor: operatorColor,
+                              onPressed: () => _onButtonPressed('±'),
+                            ),
+                          ),
+                          Expanded(
+                            child: CalculatorButton(
+                              text: '÷',
+                              color: buttonColor,
+                              textColor: operatorColor,
+                              isOperator: true,
+                              onPressed: () => _onButtonPressed('÷'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    
+                    // Row 2
+                    Expanded(
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: CalculatorButton(
+                              text: '7',
+                              color: buttonColor,
+                              textColor: numberColor,
+                              onPressed: () => _onButtonPressed('7'),
+                            ),
+                          ),
+                          Expanded(
+                            child: CalculatorButton(
+                              text: '8',
+                              color: buttonColor,
+                              textColor: numberColor,
+                              onPressed: () => _onButtonPressed('8'),
+                            ),
+                          ),
+                          Expanded(
+                            child: CalculatorButton(
+                              text: '9',
+                              color: buttonColor,
+                              textColor: numberColor,
+                              onPressed: () => _onButtonPressed('9'),
+                            ),
+                          ),
+                          Expanded(
+                            child: CalculatorButton(
+                              text: '×',
+                              color: buttonColor,
+                              textColor: operatorColor,
+                              isOperator: true,
+                              onPressed: () => _onButtonPressed('×'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    
+                    // Row 3
+                    Expanded(
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: CalculatorButton(
+                              text: '4',
+                              color: buttonColor,
+                              textColor: numberColor,
+                              onPressed: () => _onButtonPressed('4'),
+                            ),
+                          ),
+                          Expanded(
+                            child: CalculatorButton(
+                              text: '5',
+                              color: buttonColor,
+                              textColor: numberColor,
+                              onPressed: () => _onButtonPressed('5'),
+                            ),
+                          ),
+                          Expanded(
+                            child: CalculatorButton(
+                              text: '6',
+                              color: buttonColor,
+                              textColor: numberColor,
+                              onPressed: () => _onButtonPressed('6'),
+                            ),
+                          ),
+                          Expanded(
+                            child: CalculatorButton(
+                              text: '-',
+                              color: buttonColor,
+                              textColor: operatorColor,
+                              isOperator: true,
+                              onPressed: () => _onButtonPressed('-'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    
+                    // Row 4
+                    Expanded(
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: CalculatorButton(
+                              text: '1',
+                              color: buttonColor,
+                              textColor: numberColor,
+                              onPressed: () => _onButtonPressed('1'),
+                            ),
+                          ),
+                          Expanded(
+                            child: CalculatorButton(
+                              text: '2',
+                              color: buttonColor,
+                              textColor: numberColor,
+                              onPressed: () => _onButtonPressed('2'),
+                            ),
+                          ),
+                          Expanded(
+                            child: CalculatorButton(
+                              text: '3',
+                              color: buttonColor,
+                              textColor: numberColor,
+                              onPressed: () => _onButtonPressed('3'),
+                            ),
+                          ),
+                          Expanded(
+                            child: CalculatorButton(
+                              text: '+',
+                              color: buttonColor,
+                              textColor: operatorColor,
+                              isOperator: true,
+                              onPressed: () => _onButtonPressed('+'),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    
+                    // Row 5
+                    Expanded(
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: CalculatorButton(
+                              text: '%',
+                              color: buttonColor,
+                              textColor: operatorColor,
+                              onPressed: () => _onButtonPressed('%'),
+                            ),
+                          ),
+                          Expanded(
+                            child: CalculatorButton(
+                              text: '0',
+                              color: buttonColor,
+                              textColor: numberColor,
+                              onPressed: () => _onButtonPressed('0'),
+                            ),
+                          ),
+                          Expanded(
+                            child: CalculatorButton(
+                              text: '.',
+                              color: buttonColor,
+                              textColor: numberColor,
+                              onPressed: () => _onButtonPressed('.'),
+                            ),
+                          ),
+                          Expanded(
+                            child: CalculatorButton(
+                              text: '=',
+                              color: equalColor,
+                              textColor: Colors.white,
+                              isEqual: true,
+                              onPressed: () => _onButtonPressed('='),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    
+                    // Row 6 (Scientific features)
+                    Expanded(
+                      child: Row(
+                        children: [
+                          Expanded(
+                            child: CalculatorButton(
+                              text: '^',
+                              color: buttonColor,
+                              textColor: operatorColor,
+                              onPressed: () => _onButtonPressed('^'),
+                            ),
+                          ),
+                          Expanded(
+                            child: CalculatorButton(
+                              text: '√',
+                              color: buttonColor,
+                              textColor: operatorColor,
+                              onPressed: () => _onButtonPressed('√'),
+                            ),
+                          ),
+                          Expanded(
+                            flex: 2,
+                            child: Container(
+                              margin: const EdgeInsets.all(8),
+                              child: Material(
+                                color: buttonColor,
+                                borderRadius: BorderRadius.circular(50),
+                                child: InkWell(
+                                  onTap: () {
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(
+                                        content: Text('More scientific features coming soon!'),
+                                        duration: Duration(seconds: 2),
+                                      ),
+                                    );
+                                  },
+                                  borderRadius: BorderRadius.circular(50),
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      borderRadius: BorderRadius.circular(50),
+                                    ),
+                                    child: Center(
+                                      child: Text(
+                                        'More',
+                                        style: TextStyle(
+                                          fontSize: 20,
+                                          color: operatorColor,
+                                        ),
+                                      ),
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
-                CalculatorScreen._buildButton(
-                  text: '()',
-                  color: Colors.grey,
-                  onPressed: () => _onButtonPressed('()'),
-                ),
-                CalculatorScreen._buildButton(
-                  text: '%',
-                  color: Colors.grey,
-                  onPressed: () => _onButtonPressed('%'),
-                ),
-                CalculatorScreen._buildButton(
-                  text: '/',
-                  color: Colors.orange,
-                  textColor: Colors.white,
-                  onPressed: () => _onButtonPressed('/'),
-                ),
-
-                CalculatorScreen._buildButton(
-                  text: '7',
-                  onPressed: () => _onButtonPressed('7'),
-                ),
-                CalculatorScreen._buildButton(
-                  text: '8',
-                  onPressed: () => _onButtonPressed('8'),
-                ),
-                CalculatorScreen._buildButton(
-                  text: '9',
-                  onPressed: () => _onButtonPressed('9'),
-                ),
-                CalculatorScreen._buildButton(
-                  text: 'X',
-                  color: Colors.orange,
-                  textColor: Colors.white,
-                  onPressed: () => _onButtonPressed('*'),
-                ),
-
-                CalculatorScreen._buildButton(
-                  text: "4",
-                  onPressed: () => _onButtonPressed('4'),
-                ),
-                CalculatorScreen._buildButton(
-                  text: '5',
-                  onPressed: () => _onButtonPressed('5'),
-                ),
-                CalculatorScreen._buildButton(
-                  text: '6',
-                  onPressed: () => _onButtonPressed('6'),
-                ),
-                CalculatorScreen._buildButton(
-                  text: '-',
-                  color: Colors.orange,
-                  textColor: Colors.white,
-                  onPressed: () => _onButtonPressed('-'),
-                ),
-
-                CalculatorScreen._buildButton(
-                  text: '1',
-                  onPressed: () => _onButtonPressed('1'),
-                ),
-                CalculatorScreen._buildButton(
-                  text: '2',
-                  onPressed: () => _onButtonPressed('2'),
-                ),
-                CalculatorScreen._buildButton(
-                  text: '3',
-                  onPressed: () => _onButtonPressed('3'),
-                ),
-                CalculatorScreen._buildButton(
-                  text: '+',
-                  color: Colors.orange,
-                  textColor: Colors.white,
-                  onPressed: () => _onButtonPressed('+'),
-                ),
-
-                GridTile(child: Container()),
-                CalculatorScreen._buildButton(
-                  text: '0',
-                  onPressed: () => _onButtonPressed('0'),
-                ),
-                CalculatorScreen._buildButton(
-                  text: '.',
-                  onPressed: () => _onButtonPressed('.'),
-                ),
-                CalculatorScreen._buildButton(
-                  text: '=',
-                  color: Colors.green,
-                  textColor: Colors.white,
-                  onPressed: () => _onButtonPressed('='),
-                ),
-              ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
