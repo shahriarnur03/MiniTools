@@ -47,23 +47,37 @@ Planned (Roadmap): 📅 Habit Tracker • 🌤 Weather (REST) • 🔁 Unit Conv
 
 ## 📱 Screenshots
 
-<div align="center">
+Each module screen with its primary UI state. (All images live in `assets/screenshots/`).
 
-<!-- Row 1 -->
-<img src="assets/screenshots/home.png" alt="Home Screen" width="210" />
-<img src="assets/screenshots/counter.png" alt="Counter" width="210" />
-<img src="assets/screenshots/calculator.png" alt="Calculator" width="210" />
+### 1. Home Dashboard
 
-<!-- Row 2 -->
-<img src="assets/screenshots/bmi.png" alt="BMI Calculator" width="210" />
-<img src="assets/screenshots/todo.png" alt="Todo List" width="210" />
+Purpose: Launchpad grid showing available mini tools.
 
-<br />
-<sub>Light / dark, layout and component styling showcased across modules.</sub>
+<img src="assets/screenshots/home.png" alt="Home Dashboard" width="320" />
 
-</div>
+### 2. Counter
 
-> Tip: On GitHub these images auto-scale. Adjust `width` values if you add more tools.
+Purpose: Minimal increment / decrement logic demo (extensible to more complex state patterns).
+
+<img src="assets/screenshots/counter.png" alt="Counter Screen" width="320" />
+
+### 3. Calculator
+
+Purpose: Reusable keypad + display composition; showcases widget decomposition.
+
+<img src="assets/screenshots/calculator.png" alt="Calculator Screen" width="320" />
+
+### 4. BMI Calculator
+
+Purpose: Form inputs → computed classification with styled result state.
+
+<img src="assets/screenshots/bmi.png" alt="BMI Calculator Screen" width="320" />
+
+### 5. Todo List
+
+Purpose: CRUD-ready task list architecture (controller pattern; GetX migration path).
+
+<img src="assets/screenshots/todo.png" alt="Todo List Screen" width="320" />
 
 ---
 
