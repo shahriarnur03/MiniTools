@@ -45,6 +45,28 @@ Planned (Roadmap): 📅 Habit Tracker • 🌤 Weather (REST) • 🔁 Unit Conv
 
 ---
 
+## 📱 Screenshots
+
+<div align="center">
+
+<!-- Row 1 -->
+<img src="assets/screenshots/home.png" alt="Home Screen" width="210" />
+<img src="assets/screenshots/counter.png" alt="Counter" width="210" />
+<img src="assets/screenshots/calculator.png" alt="Calculator" width="210" />
+
+<!-- Row 2 -->
+<img src="assets/screenshots/bmi.png" alt="BMI Calculator" width="210" />
+<img src="assets/screenshots/todo.png" alt="Todo List" width="210" />
+
+<br />
+<sub>Light / dark, layout and component styling showcased across modules.</sub>
+
+</div>
+
+> Tip: On GitHub these images auto-scale. Adjust `width` values if you add more tools.
+
+---
+
 ## 🏗 Architecture & State Management
 
 ```
